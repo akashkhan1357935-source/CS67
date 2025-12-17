@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>CYBER SHAKIL | Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:monospace;
+    background:#000;
+    color:#00ff00;
+}
+header{
+    text-align:center;
+    padding:12px;
+    font-size:22px;
+    border-bottom:1px solid #00ff00;
+}
+.wrapper{
+    display:flex;
+    height:calc(100vh - 55px);
+}
+
+/* LEFT SIDE SMALL OPTIONS */
+.optionList{
+    width:120px; /* ছোট করে দিলাম */
+    background:#111;
+    border-right:2px solid #00ff00;
+    padding:4px;
+    overflow-y:auto;
+}
+.optionRow{
+    display:flex;
+    gap:2px;
+    margin-bottom:4px;
+}
+.optionBtn{
+    flex:1;
+    background:#000;
+    color:#00ff00;
+    border:1px solid #00ff00;
+    padding:4px;
+    font-size:12px; /* ছোটো ফন্ট */
+    cursor:pointer;
+}
+.adminBtn{
+    background:red;
+    color:#fff;
+    border:none;
+    padding:4px;
+    font-size:10px; /* ছোটো বাটন */
+    cursor:pointer;
+}
+
+/* RIGHT TERMINAL LARGER */
+.main{
+    flex:1.3; /* terminal বড় করা */
+    padding:15px;
+    overflow-y:auto;
+}
+.box{
+    border:1px solid #00ff00;
+    padding:15px;
+    border-radius:8px;
+}
+.menuBtn{
+    display:block;
+    width:100%;
+    margin:6px 0;
+    padding:8px;
+    background:#000;
+    color:#00ff00;
+    border:1px solid #00ff00;
+    cursor:pointer;
+}
+.cursor{
+    display:inline-block;
+    width:8px;
+    background:#00ff00;
+    animation:blink 1s infinite;
+}
+@keyframes blink{
+    50%{opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<header>CYBER SHAKIL | Terminal</header>
+
+<div class="wrapper">
+    <div class="optionList" id="optionList"></div>
+    <div class="main" id="mainDisplay">
+        <p>🖥️ অপশন সিলেক্ট করুন...</p>
+    </div>
+</div>
+
+<script>
+const PASSWORD = "Cyber67";
+
+let data = JSON.parse(localStorage.getItem("simpleOptions")) || [
+ {name:"Option A", text:"Option A এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option B", text:"Option B এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option C", text:"Option C এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option D", text:"Option D এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option E", text:"Option E এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option F", text:"Option F এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option G", text:"Option G এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option H", text:"Option H এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option I", text:"Option I এর টেক্সট এখানে থাকবে", link:"https://facebook.com"},
+ {name:"Option J", text:"Option J এর টেক্সট এখানে থাকবে", link:"https://facebook.com"}
+];
+
+function save(){ localStorage.setItem("simpleOptions", JSON.stringify(data)); }
+
+function renderOptions(){
+    optionList.innerHTML="";
+    data.forEach((o,i)=>{
+        let row=document.createElement("div");
+        row.className="optionRow";
+
+        let btn=document.createElement("button");
+        btn.className="optionBtn";
+        btn.innerText=o.name;
+        btn.onclick=()=>openMenu(i);
+
+        let admin=document.createElement("button");
+        admin.className="adminBtn";
+        admin.innerText="🛠";
+        admin.onclick=()=>edit(i);
+
+        row.appendChild(btn);
+        row.appendChild(admin);
+        optionList.appendChild(row);
+    });
+}
+
+function openMenu(i){
+    mainDisplay.innerHTML="";
+    let box=document.createElement("div");
+    box.className="box";
+
+    let readBtn=document.createElement("button");
+    readBtn.className="menuBtn";
+    readBtn.innerText="📄 টেক্সট পড়ুন";
+    readBtn.onclick=()=>showText(i);
+
+    let fbBtn=document.createElement("button");
+    fbBtn.className="menuBtn";
+    fbBtn.innerText="📘 ফেসবুক যান";
+    fbBtn.onclick=()=>window.open(data[i].link,"_blank");
+
+    box.appendChild(readBtn);
+    box.appendChild(fbBtn);
+    mainDisplay.appendChild(box);
+}
+
+function showText(i){
+    mainDisplay.innerHTML="";
+    let box=document.createElement("div");
+    box.className="box";
+
+    let p=document.createElement("p");
+    box.appendChild(p);
+    mainDisplay.appendChild(box);
+
+    typeText(p,data[i].text);
+}
+
+function typeText(el,text){
+    let i=0;
+    function type(){
+        if(i<text.length){
+            el.innerHTML+=text[i];
+            i++;
+            setTimeout(type,40);
+        }else{
+            let c=document.createElement("span");
+            c.className="cursor";
+            el.appendChild(c);
+        }
+    }
+    type();
+}
+
+function edit(i){
+    let pass=prompt("Admin Password:");
+    if(pass!==PASSWORD){ alert("❌ Wrong Password"); return; }
+
+    let n=prompt("Option Name:",data[i].name);
+    if(n!==null) data[i].name=n;
+
+    let t=prompt("Text:",data[i].text);
+    if(t!==null) data[i].text=t;
+
+    let l=prompt("Facebook Link:",data[i].link);
+    if(l!==null) data[i].link=l;
+
+    save();
+    renderOptions();
+    alert("✅ Saved");
+}
+
+renderOptions();
+</script>
+
+</body>
+</html>
